@@ -1,0 +1,147 @@
+PRODUCT INVENTORY USING A BINARY SEARCH TREE
+
+1. PROBLEM STATEMENT
+Write a C program to add, delete and display products by product ID.
+
+2. ALGORITHM
+Insert: go left for a smaller ID, right for a larger one.
+Delete: a node with at most one child is replaced by that child. A node with two
+children takes the values of its inorder successor, which is then deleted.
+Display: inorder traversal.
+
+3. IMPLEMENTATION DETAILS
+Language       : C
+Data structure : Linked binary search tree
+Node fields    : id, qty, left, right
+Functions      : insert, removeNode, display, main
+
+4. COMPLEXITY
+Insert and delete: O(log n) average, O(n) worst case. Display: O(n). Space: O(n).
+
+5. PROGRAM
+/* BINARY SEARCH TREE APPLICATION: Product Inventory (insert, delete, display) */
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Node {
+    int id, qty;
+    struct Node *left, *right;
+} Node;
+
+Node *insert(Node *root, int id, int qty) {
+    if (!root) {
+        root = (Node *)malloc(sizeof(Node));
+        if (!root) exit(1);
+        root->id = id;
+        root->qty = qty;
+        root->left = root->right = NULL;
+    } else if (id < root->id) {
+        root->left = insert(root->left, id, qty);
+    } else if (id > root->id) {
+        root->right = insert(root->right, id, qty);
+    } else {
+        root->qty = qty;                      /* update stock */
+    }
+    return root;
+}
+
+Node *removeNode(Node *root, int id) {
+    Node *temp;
+    if (!root) {
+        printf("Product not found\n");
+    } else if (id < root->id) {
+        root->left = removeNode(root->left, id);
+    } else if (id > root->id) {
+        root->right = removeNode(root->right, id);
+    } else if (root->left && root->right) {   /* two children */
+        for (temp = root->right; temp->left; temp = temp->left) {}
+        root->id = temp->id;
+        root->qty = temp->qty;
+        root->right = removeNode(root->right, temp->id);
+    } else {                                  /* zero or one child */
+        temp = root->left ? root->left : root->right;
+        free(root);
+        return temp;
+    }
+    return root;
+}
+
+void display(Node *r) {
+    if (r) {
+        display(r->left);
+        printf("  ID %-6d Stock %d\n", r->id, r->qty);
+        display(r->right);
+    }
+}
+
+int main(void) {
+    Node *root = NULL;
+    int choice, id, qty;
+
+    while (1) {
+        printf("\n1.Add  2.Delete  3.Display  4.Exit\nChoice: ");
+        if (scanf("%d", &choice) != 1 || choice == 4) break;
+        if (choice == 1) {
+            printf("Product ID and quantity: ");
+            if (scanf("%d %d", &id, &qty) != 2) break;
+            root = insert(root, id, qty);
+        } else if (choice == 2) {
+            printf("Product ID: ");
+            if (scanf("%d", &id) != 1) break;
+            root = removeNode(root, id);
+        } else if (choice == 3) {
+            if (!root) printf("Inventory is empty\n");
+            display(root);
+        } else {
+            printf("Invalid choice\n");
+        }
+    }
+    return 0;
+}
+
+6. SAMPLE INPUT
+1
+50 10
+1
+30 5
+1
+70 8
+2
+50
+3
+4
+
+7. SAMPLE OUTPUT
+
+1.Add  2.Delete  3.Display  4.Exit
+Choice: 1
+Product ID and quantity: 50 10
+
+1.Add  2.Delete  3.Display  4.Exit
+Choice: 1
+Product ID and quantity: 30 5
+
+1.Add  2.Delete  3.Display  4.Exit
+Choice: 1
+Product ID and quantity: 70 8
+
+1.Add  2.Delete  3.Display  4.Exit
+Choice: 2
+Product ID: 50
+
+1.Add  2.Delete  3.Display  4.Exit
+Choice: 3
+  ID 30     Stock 5
+  ID 70     Stock 8
+
+1.Add  2.Delete  3.Display  4.Exit
+Choice: 4
+
+8. LEARNING OUTCOMES
+- Insert and delete records in a binary search tree.
+- Handle the three cases of node deletion.
+- List records in order of ID.
+- Analyse time and space complexity.
+
+9. CONCLUSION
+A binary search tree keeps records in sorted order and searches quickly when balanced.

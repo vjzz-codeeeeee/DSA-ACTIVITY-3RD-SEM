@@ -1,0 +1,138 @@
+PHONE DIRECTORY USING A BINARY SEARCH TREE
+
+1. PROBLEM STATEMENT
+Write a C program to add, search and display contacts in alphabetical order.
+Names are single words and case-sensitive.
+
+2. ALGORITHM
+Insert/Search: compare the name with the node; go left if smaller, right if larger.
+Display: inorder traversal gives alphabetical order.
+
+3. IMPLEMENTATION DETAILS
+Language       : C
+Data structure : Linked binary search tree
+Node fields    : name, phone, left, right
+Functions      : insert, search, display, main
+
+4. COMPLEXITY
+Insert and search: O(log n) average, O(n) worst case. Display: O(n). Space: O(n).
+
+5. PROGRAM
+/* BINARY SEARCH TREE APPLICATION: Phone Directory (insert, search, display) */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct Node {
+    char name[30], phone[15];
+    struct Node *left, *right;
+} Node;
+
+Node *insert(Node *root, const char *name, const char *phone) {
+    int cmp;
+    if (!root) {
+        root = (Node *)malloc(sizeof(Node));
+        if (!root) exit(1);
+        strcpy(root->name, name);
+        strcpy(root->phone, phone);
+        root->left = root->right = NULL;
+        return root;
+    }
+    cmp = strcmp(name, root->name);
+    if (cmp < 0) root->left = insert(root->left, name, phone);
+    else if (cmp > 0) root->right = insert(root->right, name, phone);
+    else strcpy(root->phone, phone);          /* update existing contact */
+    return root;
+}
+
+Node *search(Node *root, const char *name) {
+    int cmp;
+    while (root && (cmp = strcmp(name, root->name)) != 0)
+        root = cmp < 0 ? root->left : root->right;
+    return root;
+}
+
+void display(Node *r) {                       /* inorder = alphabetical */
+    if (r) {
+        display(r->left);
+        printf("  %-20s %s\n", r->name, r->phone);
+        display(r->right);
+    }
+}
+
+int main(void) {
+    Node *root = NULL, *found;
+    char name[30], phone[15];
+    int choice;
+
+    while (1) {
+        printf("\n1.Add  2.Search  3.Display  4.Exit\nChoice: ");
+        if (scanf("%d", &choice) != 1 || choice == 4) break;
+        if (choice == 1) {
+            printf("Name and phone: ");
+            if (scanf("%29s %14s", name, phone) != 2) break;
+            root = insert(root, name, phone);
+        } else if (choice == 2) {
+            printf("Name: ");
+            if (scanf("%29s", name) != 1) break;
+            found = search(root, name);
+            if (found) printf("Phone: %s\n", found->phone);
+            else printf("Contact not found\n");
+        } else if (choice == 3) {
+            if (!root) printf("Directory is empty\n");
+            display(root);
+        } else {
+            printf("Invalid choice\n");
+        }
+    }
+    return 0;
+}
+
+6. SAMPLE INPUT
+1
+Ravi 9000000001
+1
+Asha 9000000002
+1
+Kiran 9000000003
+2
+Asha
+3
+4
+
+7. SAMPLE OUTPUT
+
+1.Add  2.Search  3.Display  4.Exit
+Choice: 1
+Name and phone: Ravi 9000000001
+
+1.Add  2.Search  3.Display  4.Exit
+Choice: 1
+Name and phone: Asha 9000000002
+
+1.Add  2.Search  3.Display  4.Exit
+Choice: 1
+Name and phone: Kiran 9000000003
+
+1.Add  2.Search  3.Display  4.Exit
+Choice: 2
+Name: Asha
+Phone: 9000000002
+
+1.Add  2.Search  3.Display  4.Exit
+Choice: 3
+  Asha                 9000000002
+  Kiran                9000000003
+  Ravi                 9000000001
+
+1.Add  2.Search  3.Display  4.Exit
+Choice: 4
+
+8. LEARNING OUTCOMES
+- Insert and search records in a binary search tree.
+- Compare strings with strcmp().
+- List records alphabetically using inorder traversal.
+- Analyse time and space complexity.
+
+9. CONCLUSION
+A binary search tree keeps records in sorted order and searches quickly when balanced.
