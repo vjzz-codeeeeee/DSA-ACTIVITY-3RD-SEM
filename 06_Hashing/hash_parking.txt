@@ -1,0 +1,125 @@
+VEHICLE PARKING USING HASHING
+
+1. PROBLEM STATEMENT
+Write a C program to park, find and remove vehicles using a hash table of 10 slots.
+Vehicle numbers must be positive.
+
+2. ALGORITHM
+Hash: slot = number % 10.
+Park: if the slot is occupied, try the next one (linear probing).
+Find: probe until the number or a never-used slot is reached.
+Leave: mark the slot as deleted so later searches continue past it.
+
+3. IMPLEMENTATION DETAILS
+Language       : C
+Data structure : Hash table (array) with linear probing
+Functions      : find, park, main
+
+4. TIME AND SPACE COMPLEXITY
+Park, find and leave: O(1) average, O(n) worst case. Space: O(n).
+
+5. PROGRAM
+/* HASHING APPLICATION: Vehicle parking using linear probing */
+#include <stdio.h>
+#define SIZE 10
+#define EMPTY 0
+#define DELETED -1
+
+int slot[SIZE];                        /* holds vehicle numbers */
+
+int find(int no) {
+    int i, p;
+    for (i = 0; i < SIZE; i++) {
+        p = (no % SIZE + i) % SIZE;
+        if (slot[p] == no) return p;
+        if (slot[p] == EMPTY) break;
+    }
+    return -1;
+}
+
+void park(int no) {
+    int i, p;
+    if (find(no) != -1) { printf("Already parked\n"); return; }
+    for (i = 0; i < SIZE; i++) {
+        p = (no % SIZE + i) % SIZE;
+        if (slot[p] == EMPTY || slot[p] == DELETED) {
+            slot[p] = no;
+            printf("Parked in slot %d\n", p);
+            return;
+        }
+    }
+    printf("Parking full\n");
+}
+
+int main(void) {
+    int choice, no, p;
+    while (1) {
+        printf("\n1.Park  2.Find  3.Leave  4.Exit\nChoice: ");
+        if (scanf("%d", &choice) != 1 || choice == 4) break;
+        if (choice < 1 || choice > 3) { printf("Invalid choice\n"); continue; }
+        printf("Vehicle number: ");
+        if (scanf("%d", &no) != 1) break;
+        if (no <= 0) { printf("Invalid number\n"); continue; }
+        if (choice == 1) {
+            park(no);
+        } else {
+            p = find(no);
+            if (p == -1) printf("Vehicle not found\n");
+            else if (choice == 2) printf("Vehicle is in slot %d\n", p);
+            else { slot[p] = DELETED; printf("Slot %d is now free\n", p); }
+        }
+    }
+    return 0;
+}
+
+6. SAMPLE INPUT
+1
+1234
+1
+5674
+2
+5674
+3
+1234
+2
+5674
+4
+
+7. SAMPLE OUTPUT
+
+1.Park  2.Find  3.Leave  4.Exit
+Choice: 1
+Vehicle number: 1234
+Parked in slot 4
+
+1.Park  2.Find  3.Leave  4.Exit
+Choice: 1
+Vehicle number: 5674
+Parked in slot 5
+
+1.Park  2.Find  3.Leave  4.Exit
+Choice: 2
+Vehicle number: 5674
+Vehicle is in slot 5
+
+1.Park  2.Find  3.Leave  4.Exit
+Choice: 3
+Vehicle number: 1234
+Slot 4 is now free
+
+1.Park  2.Find  3.Leave  4.Exit
+Choice: 2
+Vehicle number: 5674
+Vehicle is in slot 5
+
+1.Park  2.Find  3.Leave  4.Exit
+Choice: 4
+
+8. LEARNING OUTCOMES
+- Use a hash function.
+- Resolve collisions by linear probing.
+- Handle deletion in open addressing.
+
+9. CONCLUSION
+Hashing locates a vehicle quickly without searching every slot in the average case.
+
