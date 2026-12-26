@@ -1,0 +1,107 @@
+FRIEND NETWORK USING BFS AND DFS
+
+1. PROBLEM STATEMENT
+Write a C program to show how far each connected person is from a chosen person
+and the depth-first visiting order.
+
+2. ALGORITHM
+BFS: enqueue the starting person, then repeatedly dequeue a person and enqueue
+unvisited friends, one step further away.
+DFS: visit a person, then recursively visit each unvisited friend.
+
+3. IMPLEMENTATION DETAILS
+Language       : C
+Data structure : Undirected graph (adjacency matrix), queue, recursion
+Functions      : main, bfs, dfs
+Limit          : 20 vertices, numbered from 0
+
+4. TIME AND SPACE COMPLEXITY
+BFS and DFS: O(V^2) time. Space: O(V^2).
+
+5. PROGRAM
+/* GRAPH APPLICATION: Friend network using BFS and DFS */
+#include <stdio.h>
+#define MAX 20
+
+int g[MAX][MAX], visited[MAX], n;
+
+void dfs(int u) {
+    int v;
+    visited[u] = 1;
+    printf("%d ", u);
+    for (v = 0; v < n; v++)
+        if (g[u][v] && !visited[v]) dfs(v);
+}
+
+void bfs(int start) {
+    int queue[MAX], level[MAX], front = 0, rear = 0, u, v;
+    for (v = 0; v < n; v++) level[v] = -1;
+    level[start] = 0;
+    queue[rear++] = start;
+    while (front < rear) {
+        u = queue[front++];
+        if (u != start)
+            printf("  Person %d : %d step(s) away\n", u, level[u]);
+        for (v = 0; v < n; v++)
+            if (g[u][v] && level[v] == -1) {
+                level[v] = level[u] + 1;
+                queue[rear++] = v;
+            }
+    }
+}
+
+int main(void) {
+    int e, i, u, v, start;
+    printf("Enter number of people and friendships: ");
+    if (scanf("%d %d", &n, &e) != 2 || n < 1 || n > MAX) return 1;
+    printf("Enter each friendship (person1 person2):\n");
+    for (i = 0; i < e; i++) {
+        if (scanf("%d %d", &u, &v) != 2 ||
+            u < 0 || u >= n || v < 0 || v >= n) return 1;
+        g[u][v] = g[v][u] = 1;
+    }
+    printf("Enter starting person: ");
+    if (scanf("%d", &start) != 1 || start < 0 || start >= n) return 1;
+
+    printf("\nConnections (BFS):\n");
+    bfs(start);
+    printf("\nDFS order: ");
+    dfs(start);
+    printf("\n");
+    return 0;
+}
+
+6. SAMPLE INPUT
+5 4
+0 1
+0 2
+1 3
+3 4
+0
+
+7. SAMPLE OUTPUT
+Enter number of people and friendships: 5 4
+Enter each friendship (person1 person2):
+0 1
+0 2
+1 3
+3 4
+Enter starting person: 0
+
+Connections (BFS):
+  Person 1 : 1 step(s) away
+  Person 2 : 1 step(s) away
+  Person 3 : 2 step(s) away
+  Person 4 : 3 step(s) away
+
+DFS order: 0 1 3 4 2
+
+8. LEARNING OUTCOMES
+- Represent a graph.
+- Perform BFS and DFS.
+- Find the fewest connections between people.
+
+9. CONCLUSION
+BFS finds the fewest steps to each person, while DFS explores one chain of friends
+as far as possible before returning.
+

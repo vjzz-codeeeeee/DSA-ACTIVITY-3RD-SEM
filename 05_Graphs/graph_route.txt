@@ -1,0 +1,108 @@
+SHORTEST ROUTE BETWEEN CITIES
+
+1. PROBLEM STATEMENT
+Write a C program to find the shortest road route between two cities.
+
+2. ALGORITHM
+1. Set all distances to infinity and the source distance to 0.
+2. Pick the nearest unvisited city.
+3. Update its neighbours if a shorter path is found.
+4. Repeat, then print the route using the parent array.
+
+3. IMPLEMENTATION DETAILS
+Language       : C
+Data structure : Weighted undirected graph (adjacency matrix)
+Functions      : main, printPath
+Limit          : 20 vertices, numbered from 0
+
+4. TIME AND SPACE COMPLEXITY
+Time: O(V^2). Space: O(V^2).
+
+5. PROGRAM
+/* GRAPH APPLICATION: Shortest road route between cities (Dijkstra) */
+#include <stdio.h>
+#define MAX 20
+#define INF 1000000000
+
+void printPath(int parent[], int v) {
+    if (parent[v] != -1) {
+        printPath(parent, parent[v]);
+        printf(" -> ");
+    }
+    printf("%d", v);
+}
+
+int main(void) {
+    int g[MAX][MAX] = {{0}}, dist[MAX], parent[MAX], done[MAX] = {0};
+    int n, e, i, k, u, v, w, src, dest;
+
+    printf("Enter number of cities and roads: ");
+    if (scanf("%d %d", &n, &e) != 2 || n < 1 || n > MAX) return 1;
+    printf("Enter each road (city1 city2 km):\n");
+    for (i = 0; i < e; i++) {
+        if (scanf("%d %d %d", &u, &v, &w) != 3 ||
+            u < 0 || u >= n || v < 0 || v >= n || w <= 0) return 1;
+        g[u][v] = g[v][u] = w;
+    }
+    printf("Enter source and destination: ");
+    if (scanf("%d %d", &src, &dest) != 2 ||
+        src < 0 || src >= n || dest < 0 || dest >= n) return 1;
+
+    for (i = 0; i < n; i++) { dist[i] = INF; parent[i] = -1; }
+    dist[src] = 0;
+
+    for (k = 0; k < n; k++) {
+        u = -1;
+        for (i = 0; i < n; i++)              /* nearest unvisited city */
+            if (!done[i] && (u == -1 || dist[i] < dist[u])) u = i;
+        if (dist[u] == INF) break;
+        done[u] = 1;
+        for (v = 0; v < n; v++)              /* improve neighbours */
+            if (g[u][v] && dist[u] + g[u][v] < dist[v]) {
+                dist[v] = dist[u] + g[u][v];
+                parent[v] = u;
+            }
+    }
+
+    if (dist[dest] == INF) {
+        printf("No route found\n");
+    } else {
+        printf("\nShortest distance : %d km\nRoute             : ", dist[dest]);
+        printPath(parent, dest);
+        printf("\n");
+    }
+    return 0;
+}
+
+6. SAMPLE INPUT
+5 6
+0 1 4
+0 2 1
+2 1 2
+1 3 1
+2 3 5
+3 4 3
+0 4
+
+7. SAMPLE OUTPUT
+Enter number of cities and roads: 5 6
+Enter each road (city1 city2 km):
+0 1 4
+0 2 1
+2 1 2
+1 3 1
+2 3 5
+3 4 3
+Enter source and destination: 0 4
+
+Shortest distance : 7 km
+Route             : 0 -> 2 -> 1 -> 3 -> 4
+
+8. LEARNING OUTCOMES
+- Represent a weighted graph.
+- Apply Dijkstra's algorithm.
+- Reconstruct a shortest path.
+
+9. CONCLUSION
+Dijkstra's algorithm finds the shortest route when all road distances are positive.
+
