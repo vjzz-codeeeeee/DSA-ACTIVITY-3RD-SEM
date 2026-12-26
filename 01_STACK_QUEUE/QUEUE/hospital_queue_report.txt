@@ -1,0 +1,247 @@
+HOSPITAL TOKEN SYSTEM USING QUEUES
+
+1. PROBLEM STATEMENT
+Write a C program to manage hospital patients using two circular queues. The user can add
+normal or emergency patients, call the next patient and view both queues.
+
+2. ALGORITHMS
+Main: Set both queues empty and nextToken = 101. Display the menu, read the choice,
+perform the operation and repeat until Exit.
+
+Enqueue:
+  1. rear = (front + count) % MAX
+  2. Store the name and token at rear.
+  3. Increase count.
+
+Dequeue:
+  1. Read the name and token at front.
+  2. front = (front + 1) % MAX
+  3. Decrease count and return the token.
+
+Add patient: Select the queue. If it is full, show a message. Otherwise read the name
+(ignore a blank one), enqueue it and increase nextToken.
+
+Call next: Serve the Emergency queue first, then the Normal queue. If both are empty,
+show a message.
+
+Show queues: Print count patients from front, or (empty).
+
+3. IMPLEMENTATION DETAILS
+Language       : C
+Data structure : Two array-based circular queues (capacity 5 each)
+Structure      : Queue (name, token, front, count)
+Functions      : enqueue, dequeue, show, readLine, main
+Header files   : stdio.h, string.h
+The circular queue reuses freed positions, so no elements are shifted.
+
+4. TIME AND SPACE COMPLEXITY
+Add patient       : O(1)
+Call next patient : O(1)
+Show queues       : O(n), where n is the queue capacity
+Space             : O(n)
+
+5. PROGRAM
+/* QUEUE APPLICATION: Hospital Token System using two circular queues */
+#include <stdio.h>
+#include <string.h>
+
+#define MAX 5
+#define LEN 30
+
+typedef struct {
+    char name[MAX][LEN];
+    int token[MAX];
+    int front, count;
+} Queue;
+
+void enqueue(Queue *q, const char *name, int token) {
+    int rear = (q->front + q->count) % MAX;      /* circular position */
+    strcpy(q->name[rear], name);
+    q->token[rear] = token;
+    q->count++;
+}
+
+int dequeue(Queue *q, char *name) {
+    int token = q->token[q->front];
+    strcpy(name, q->name[q->front]);
+    q->front = (q->front + 1) % MAX;
+    q->count--;
+    return token;
+}
+
+void show(const char *title, const Queue *q) {
+    int i, pos;
+    printf("\n  %s\n  +-------+--------------------------------+\n", title);
+    printf("  | Token | Patient                        |\n");
+    printf("  +-------+--------------------------------+\n");
+    if (q->count == 0)
+        printf("  | %-5s | %-30s |\n", "-", "(empty)");
+    for (i = 0; i < q->count; i++) {
+        pos = (q->front + i) % MAX;
+        printf("  | %-5d | %-30s |\n", q->token[pos], q->name[pos]);
+    }
+    printf("  +-------+--------------------------------+\n");
+}
+
+int readLine(char *text) {
+    int c;
+    if (!fgets(text, LEN, stdin)) return 0;
+    if (!strchr(text, '\n'))                     /* discard extra characters */
+        while ((c = getchar()) != '\n' && c != EOF) {}
+    text[strcspn(text, "\n")] = '\0';
+    return 1;
+}
+
+int main(void) {
+    Queue emergency, normal, *q;
+    char input[LEN], name[LEN];
+    int nextToken = 101, token;
+
+    emergency.front = emergency.count = 0;
+    normal.front = normal.count = 0;
+
+    while (1) {
+        printf("\n  ====================================\n");
+        printf("        CITY HOSPITAL TOKEN SYSTEM\n");
+        printf("  ====================================\n");
+        printf("  Waiting - Emergency: %d   Normal: %d\n", emergency.count, normal.count);
+        printf("  1. Normal patient     2. Emergency patient\n");
+        printf("  3. Call next patient  4. Show queues\n");
+        printf("  5. Exit\n");
+        printf("  Choice: ");
+        if (!readLine(input)) break;
+
+        if (strcmp(input, "1") == 0 || strcmp(input, "2") == 0) {
+            q = (input[0] == '1') ? &normal : &emergency;
+            if (q->count == MAX) {
+                printf("  >> Queue is full!\n");
+                continue;
+            }
+            printf("  Patient name: ");
+            if (!readLine(name)) break;
+            if (name[0] == '\0') continue;
+            enqueue(q, name, nextToken);
+            printf("  >> Token %d issued to %s\n", nextToken++, name);
+        } else if (strcmp(input, "3") == 0) {
+            if (emergency.count > 0)
+                q = &emergency;                  /* emergency goes first */
+            else if (normal.count > 0)
+                q = &normal;
+            else {
+                printf("  >> No patients waiting!\n");
+                continue;
+            }
+            token = dequeue(q, name);
+            printf("  >> NOW SERVING: Token %d - %s\n", token, name);
+        } else if (strcmp(input, "4") == 0) {
+            show("EMERGENCY QUEUE", &emergency);
+            show("NORMAL QUEUE", &normal);
+        } else if (strcmp(input, "5") == 0) {
+            break;
+        } else {
+            printf("  >> Invalid choice!\n");
+        }
+    }
+    printf("\n  Thank you!\n");
+    return 0;
+}
+
+6. SAMPLE INPUT
+1
+Ravi
+2
+Asha
+4
+3
+3
+5
+
+7. SAMPLE OUTPUT
+
+  ====================================
+        CITY HOSPITAL TOKEN SYSTEM
+  ====================================
+  Waiting - Emergency: 0   Normal: 0
+  1. Normal patient     2. Emergency patient
+  3. Call next patient  4. Show queues
+  5. Exit
+  Choice: 1
+  Patient name: Ravi
+  >> Token 101 issued to Ravi
+
+  ====================================
+        CITY HOSPITAL TOKEN SYSTEM
+  ====================================
+  Waiting - Emergency: 0   Normal: 1
+  1. Normal patient     2. Emergency patient
+  3. Call next patient  4. Show queues
+  5. Exit
+  Choice: 2
+  Patient name: Asha
+  >> Token 102 issued to Asha
+
+  ====================================
+        CITY HOSPITAL TOKEN SYSTEM
+  ====================================
+  Waiting - Emergency: 1   Normal: 1
+  1. Normal patient     2. Emergency patient
+  3. Call next patient  4. Show queues
+  5. Exit
+  Choice: 4
+
+  EMERGENCY QUEUE
+  +-------+--------------------------------+
+  | Token | Patient                        |
+  +-------+--------------------------------+
+  | 102   | Asha                           |
+  +-------+--------------------------------+
+
+  NORMAL QUEUE
+  +-------+--------------------------------+
+  | Token | Patient                        |
+  +-------+--------------------------------+
+  | 101   | Ravi                           |
+  +-------+--------------------------------+
+
+  ====================================
+        CITY HOSPITAL TOKEN SYSTEM
+  ====================================
+  Waiting - Emergency: 1   Normal: 1
+  1. Normal patient     2. Emergency patient
+  3. Call next patient  4. Show queues
+  5. Exit
+  Choice: 3
+  >> NOW SERVING: Token 102 - Asha
+
+  ====================================
+        CITY HOSPITAL TOKEN SYSTEM
+  ====================================
+  Waiting - Emergency: 0   Normal: 1
+  1. Normal patient     2. Emergency patient
+  3. Call next patient  4. Show queues
+  5. Exit
+  Choice: 3
+  >> NOW SERVING: Token 101 - Ravi
+
+  ====================================
+        CITY HOSPITAL TOKEN SYSTEM
+  ====================================
+  Waiting - Emergency: 0   Normal: 0
+  1. Normal patient     2. Emergency patient
+  3. Call next patient  4. Show queues
+  5. Exit
+  Choice: 5
+
+  Thank you!
+
+8. LEARNING OUTCOMES
+- Explain the First In, First Out (FIFO) principle.
+- Implement enqueue and dequeue using circular queues.
+- Give one queue priority over another.
+- Handle full and empty queues.
+- Analyse time and space complexity.
+
+9. CONCLUSION
+The program shows how queues manage patients fairly in order of arrival while serving
+emergency patients first. Circular queues add and remove patients in O(1) time and reuse
+free space. It could be extended with linked lists to remove the size limit.
