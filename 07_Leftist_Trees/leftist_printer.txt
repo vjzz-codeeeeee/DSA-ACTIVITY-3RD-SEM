@@ -1,0 +1,115 @@
+MERGING PRINTER QUEUES USING LEFTIST TREES
+
+1. PROBLEM STATEMENT
+Write a C program to merge the jobs of two printers and print the job with the
+fewest pages first.
+
+2. ALGORITHM
+Merge: keep the root with the smaller key, merge the other tree into its right
+subtree, swap children if the left s-value is smaller, then update s.
+Insert: merge the tree with a new single node.
+Delete minimum: remove the root and merge its two subtrees.
+Build one tree per printer, merge the two trees and delete the minimum repeatedly.
+
+3. IMPLEMENTATION DETAILS
+Language       : C
+Data structure : Min leftist tree (linked nodes)
+Node fields    : key, id, s, left, right
+Functions      : merge, insert, removeMin, main, readQueue
+
+4. TIME AND SPACE COMPLEXITY
+Merging the two queues: O(log n). Printing all n jobs: O(n log n). Space: O(n).
+
+5. PROGRAM
+/* LEFTIST TREE APPLICATION: Merging two printer queues (fewest pages first) */
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Node {
+    int key, id, s;                 /* s = shortest path to a NULL link */
+    struct Node *left, *right;
+} Node;
+
+Node *merge(Node *a, Node *b) {
+    Node *t;
+    if (!a) return b;
+    if (!b) return a;
+    if (b->key < a->key) { t = a; a = b; b = t; }   /* smaller key on top */
+    a->right = merge(a->right, b);
+    if (!a->left || a->left->s < a->right->s) {     /* leftist property */
+        t = a->left; a->left = a->right; a->right = t;
+    }
+    a->s = a->right ? a->right->s + 1 : 1;
+    return a;
+}
+
+Node *insert(Node *root, int key, int id) {
+    Node *n = (Node *)malloc(sizeof(Node));
+    if (!n) exit(1);
+    n->key = key; n->id = id; n->s = 1;
+    n->left = n->right = NULL;
+    return merge(root, n);
+}
+
+Node *removeMin(Node *root) {
+    Node *rest = merge(root->left, root->right);
+    free(root);
+    return rest;
+}
+
+Node *readQueue(int number) {
+    Node *root = NULL;
+    int n, i, id, pages;
+    printf("Number of jobs in printer %d: ", number);
+    if (scanf("%d", &n) != 1) exit(1);
+    for (i = 0; i < n; i++) {
+        printf("Job ID and pages: ");
+        if (scanf("%d %d", &id, &pages) != 2) exit(1);
+        root = insert(root, pages, id);
+    }
+    return root;
+}
+
+int main(void) {
+    Node *a = readQueue(1), *b = readQueue(2);
+    Node *root = merge(a, b);                 /* printer 2 moves its jobs */
+    printf("\nMerged print order:\n");
+    while (root) {
+        printf("  Job %d (%d pages)\n", root->id, root->key);
+        root = removeMin(root);
+    }
+    return 0;
+}
+
+6. SAMPLE INPUT
+2
+1 12
+2 4
+2
+3 7
+4 2
+
+7. SAMPLE OUTPUT
+Number of jobs in printer 1: 2
+Job ID and pages: 1 12
+Job ID and pages: 2 4
+Number of jobs in printer 2: 2
+Job ID and pages: 3 7
+Job ID and pages: 4 2
+
+Merged print order:
+  Job 4 (2 pages)
+  Job 2 (4 pages)
+  Job 3 (7 pages)
+  Job 1 (12 pages)
+
+8. LEARNING OUTCOMES
+- Explain the leftist property and s-value.
+- Merge two priority queues efficiently.
+- Insert and delete using merge.
+- Analyse time and space complexity.
+
+9. CONCLUSION
+Leftist trees merge two priority queues in logarithmic time, unlike array heaps,
+which need linear time.
+

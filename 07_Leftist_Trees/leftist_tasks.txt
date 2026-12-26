@@ -1,0 +1,130 @@
+TASK SCHEDULER USING A LEFTIST TREE
+
+1. PROBLEM STATEMENT
+Write a C program to add tasks and always run the most urgent one first.
+A smaller priority number means a more urgent task.
+
+2. ALGORITHM
+Merge: keep the root with the smaller key, merge the other tree into its right
+subtree, swap children if the left s-value is smaller, then update s.
+Insert: merge the tree with a new single node.
+Delete minimum: remove the root and merge its two subtrees.
+Run next: display the root task and delete it.
+
+3. IMPLEMENTATION DETAILS
+Language       : C
+Data structure : Min leftist tree (linked nodes)
+Node fields    : key, id, s, left, right
+Functions      : merge, insert, removeMin, main
+
+4. TIME AND SPACE COMPLEXITY
+Merge, insert and delete minimum: O(log n). Space: O(n).
+
+5. PROGRAM
+/* LEFTIST TREE APPLICATION: Task scheduler (smaller number = more urgent) */
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Node {
+    int key, id, s;                 /* s = shortest path to a NULL link */
+    struct Node *left, *right;
+} Node;
+
+Node *merge(Node *a, Node *b) {
+    Node *t;
+    if (!a) return b;
+    if (!b) return a;
+    if (b->key < a->key) { t = a; a = b; b = t; }   /* smaller key on top */
+    a->right = merge(a->right, b);
+    if (!a->left || a->left->s < a->right->s) {     /* leftist property */
+        t = a->left; a->left = a->right; a->right = t;
+    }
+    a->s = a->right ? a->right->s + 1 : 1;
+    return a;
+}
+
+Node *insert(Node *root, int key, int id) {
+    Node *n = (Node *)malloc(sizeof(Node));
+    if (!n) exit(1);
+    n->key = key; n->id = id; n->s = 1;
+    n->left = n->right = NULL;
+    return merge(root, n);
+}
+
+Node *removeMin(Node *root) {
+    Node *rest = merge(root->left, root->right);
+    free(root);
+    return rest;
+}
+
+int main(void) {
+    Node *root = NULL;
+    int choice, id, priority;
+    while (1) {
+        printf("\n1.Add task  2.Run next  3.Exit\nChoice: ");
+        if (scanf("%d", &choice) != 1 || choice == 3) break;
+        if (choice == 1) {
+            printf("Task ID and priority: ");
+            if (scanf("%d %d", &id, &priority) != 2) break;
+            root = insert(root, priority, id);
+        } else if (choice == 2) {
+            if (!root) { printf("No tasks\n"); continue; }
+            printf("Running task %d (priority %d)\n", root->id, root->key);
+            root = removeMin(root);
+        } else {
+            printf("Invalid choice\n");
+        }
+    }
+    return 0;
+}
+
+6. SAMPLE INPUT
+1
+101 3
+1
+102 1
+1
+103 2
+2
+2
+2
+3
+
+7. SAMPLE OUTPUT
+
+1.Add task  2.Run next  3.Exit
+Choice: 1
+Task ID and priority: 101 3
+
+1.Add task  2.Run next  3.Exit
+Choice: 1
+Task ID and priority: 102 1
+
+1.Add task  2.Run next  3.Exit
+Choice: 1
+Task ID and priority: 103 2
+
+1.Add task  2.Run next  3.Exit
+Choice: 2
+Running task 102 (priority 1)
+
+1.Add task  2.Run next  3.Exit
+Choice: 2
+Running task 103 (priority 2)
+
+1.Add task  2.Run next  3.Exit
+Choice: 2
+Running task 101 (priority 3)
+
+1.Add task  2.Run next  3.Exit
+Choice: 3
+
+8. LEARNING OUTCOMES
+- Explain the leftist property and s-value.
+- Merge two priority queues efficiently.
+- Insert and delete using merge.
+- Analyse time and space complexity.
+
+9. CONCLUSION
+A leftist tree works as a priority queue with fast insertion and deletion.
+
