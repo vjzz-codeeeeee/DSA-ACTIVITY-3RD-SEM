@@ -1,0 +1,103 @@
+STUDENT RANK LIST
+
+1. PROBLEM STATEMENT
+Store student marks and display a rank list from highest to lowest.
+Names must be single words of up to 29 characters.
+
+2. ALGORITHM
+Insert each mark into a double-threaded binary search tree (equal marks go to the
+right). Start at the rightmost node and visit each inorder predecessor.
+
+3. COMPLEXITY
+Insertion: O(h) per record (h = tree height). Listing: O(n). Extra space: O(1).
+
+4. PROGRAM
+/* STUDENT RANK LIST using a double-threaded binary tree */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct Node {
+    char name[30];
+    int data, lthread, rthread;    /* data = marks; 1 = thread */
+    struct Node *left, *right;
+} Node;
+
+Node *insert(Node *root, int value, const char *name) {
+    Node *p = root, *parent = NULL, *n;
+    while (p) {
+        parent = p;
+        if (value < p->data) p = p->lthread ? NULL : p->left;
+        else p = p->rthread ? NULL : p->right;
+    }
+    n = (Node *)malloc(sizeof(Node));
+    if (!n) exit(1);
+    n->data = value; strcpy(n->name, name); n->lthread = n->rthread = 1;
+    n->left = n->right = NULL;
+    if (!parent) return n;
+    if (value < parent->data) {
+        n->left = parent->left;    /* predecessor */
+        n->right = parent;         /* successor   */
+        parent->left = n;
+        parent->lthread = 0;
+    } else {
+        n->right = parent->right;
+        n->left = parent;
+        parent->right = n;
+        parent->rthread = 0;
+    }
+    return root;
+}
+
+void rankList(Node *p) {
+    int rank = 1;
+    while (p && !p->rthread) p = p->right;
+    while (p) {
+        printf("  %-6d %-20s %d\n", rank++, p->name, p->data);
+        if (p->lthread) {
+            p = p->left;
+        } else {
+            p = p->left;
+            while (!p->rthread) p = p->right;
+        }
+    }
+}
+
+int main(void) {
+    Node *root = NULL;
+    char name[30];
+    int n, i, value;
+    printf("Enter number of students: ");
+    if (scanf("%d", &n) != 1 || n < 1) return 1;
+    for (i = 0; i < n; i++) {
+        printf("Marks and name: ");
+        if (scanf("%d %29s", &value, name) != 2) return 1;
+        root = insert(root, value, name);
+    }
+    printf("\n  RANK   NAME                 MARKS\n");
+    rankList(root);
+    return 0;
+}
+
+5. SAMPLE INPUT
+4
+72 Ravi
+91 Asha
+65 Kiran
+84 Meena
+
+6. SAMPLE OUTPUT
+Enter number of students: 4
+Marks and name: 72 Ravi
+Marks and name: 91 Asha
+Marks and name: 65 Kiran
+Marks and name: 84 Meena
+
+  RANK   NAME                 MARKS
+  1      Asha                 91
+  2      Meena                84
+  3      Ravi                 72
+  4      Kiran                65
+
+7. CONCLUSION
+Threads allow sorted records to be listed without recursion or a stack.
